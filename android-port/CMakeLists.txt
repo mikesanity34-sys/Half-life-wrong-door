@@ -40,7 +40,8 @@ read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
 target_compile_options(client PRIVATE
-    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/android_vgui_compat.h"
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h"
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h"
 )
 target_include_directories(client PRIVATE
     cl_dll dlls dlls/wpn_shared common engine pm_shared game_shared network utils/vgui/include
