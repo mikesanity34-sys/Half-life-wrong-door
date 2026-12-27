@@ -41,7 +41,7 @@ list(FILTER WRONG_DOOR_CLIENT_SOURCES EXCLUDE REGEX "/overview\\.cpp$")
 read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_SOURCES)
 
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/wrongdoor_client_compat.h"
-    "#include \\\"${CMAKE_CURRENT_SOURCE_DIR}/android_compat.h\\\"\\n#include \\\"${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h\\\"\\n#include \\\"${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h\\\"\\n"
+    "#include \"${CMAKE_CURRENT_SOURCE_DIR}/android_compat.h\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h\"\n#include \"${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h\"\n"
 )
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
