@@ -68,16 +68,18 @@ jobs:
                                   alias.symlink_to(candidate.name)
           for header in include_dir.glob("*.h"):
               text = header.read_text(errors="ignore")
-              # Forward declarations and enum definitions must both specify int.
-              updated = re.sub(
-                  r'\benum\s+(VGUIAPI\s+)?(KeyCode|MouseCode)\b(?!\s*:)',
-                  r'enum \1\2 : int',
-                  text
-              )
-              if header.name == "VGUI_Label.h":
-                  updated = re.sub(r'(namespace\s+vgui\s*\{)', r'\1' + chr(10) + 'class Image;', updated, count=1)
+              lines = [line for line in text.splitlines()
+                       if not (line.strip().startswith("enum ") and line.strip().endswith(";")
+                               and ("KeyCode" in line or "MouseCode" in line))]
+              updated = chr(10).join(lines) + chr(10)
               if updated != text:
                   header.write_text(updated)
+          (include_dir / "android_vgui_compat.h").write_text(
+              "#include <stddef.h>" + chr(10) +
+              '#include "VGUI_KeyCode.h"' + chr(10) +
+              '#include "VGUI_MouseCode.h"' + chr(10) +
+              "namespace vgui { class Image; }" + chr(10)
+          )
           PY
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
