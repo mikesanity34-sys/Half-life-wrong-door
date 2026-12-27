@@ -447,10 +447,11 @@ jobs:
           ])
           # Keep the declaration in the original function, and declare the
           # independent loop indices in RebuildTeams itself.
+          import re
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
-          signature_match = re.search(r"\\bRebuildTeams\\s*\\([^)]*\\)", score_text)
-          loop_match = re.search(r"for\\s*\\(\\s*i\\s*=\\s*1\\s*;\\s*i\\s*<\\s*MAX_PLAYERS\\s*;\\s*i\\+\\+\\s*\\)", score_text)
+          signature_match = re.search(r"\bRebuildTeams\s*\([^)]*\)", score_text)
+          loop_match = re.search(r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)", score_text)
           if not signature_match or not loop_match:
               print("ScorePanel function declarations:")
               for match in re.finditer(r".{0,100}RebuildTeams.{0,160}", score_text):
