@@ -130,7 +130,7 @@ jobs:
               for old, new in replacements:
                   text = text.replace(old, new)
               p.write_text(text, encoding="latin-1")
-          patch("source/dlls/util.h", [("#ifndef UTIL_H", "#ifndef UTIL_H\\n#include <string.h>")])
+          patch("source/dlls/util.h", [("// Misc utility code", "#include <string.h>\\n// Misc utility code")])
           patch("source/dlls/player.h", [("void CBasePlayer::TabulateAmmo( void );", "void TabulateAmmo( void );")])
           patch("source/dlls/effects.h", [
               ("SetThink(AnimateUntilDead);", "SetThink(&CSprite::AnimateUntilDead);"),
