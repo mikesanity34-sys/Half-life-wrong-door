@@ -54,6 +54,19 @@ jobs:
               alias = include_dir / header.name.lower()
               if alias != header and not alias.exists():
                   alias.symlink_to(header.name)
+          # Resolve SDK includes whose capitalization differs from the actual header filenames.
+          headers = {p.name.casefold(): p for p in include_dir.glob("*") if p.is_file()}
+          for root in [Path("source/cl_dll"), Path("source/game_shared")]:
+              for source in root.rglob("*"):
+                  if source.is_file() and source.suffix.lower() in {".h", ".hpp", ".cpp", ".c"}:
+                      content = source.read_text(errors="ignore")
+                      for match in re.finditer(r'#include\\s*"([^"]+)"', content):
+                          requested = match.group(1)
+                          candidate = headers.get(Path(requested).name.casefold())
+                          if candidate and candidate.name != Path(requested).name:
+                              alias = include_dir / Path(requested).name
+                              if not alias.exists():
+                                  alias.symlink_to(candidate.name)
               text = header.read_text(errors="ignore")
               need_key = "enum KeyCode" in text
               need_mouse = "enum MouseCode" in text
