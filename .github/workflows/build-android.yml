@@ -419,15 +419,7 @@ jobs:
               ("int x = 20;\n", "int x = 20;\n\tint i;\n")
           ])
           patch("source/cl_dll/status_icons.cpp", [
-              ("void CHudStatusIcons::EnableIcon( char *pszIconName, unsigned char red, unsigned char green, unsigned char blue )\n{",
-               "void CHudStatusIcons::EnableIcon( char *pszIconName, unsigned char red, unsigned char green, unsigned char blue )\n{\n\tint i;"),
-              ("for ( int i = 0; i < MAX_ICONSPRITES; i++ )", "for ( i = 0; i < MAX_ICONSPRITES; i++ )"),
               ("sizeof icon_sprite_t", "sizeof(icon_sprite_t)")
-          ])
-          patch("source/cl_dll/saytext.cpp", [
-              ("void CHudSayText :: SayTextPrint( const char *pszBuf, int iBufSize, int clientIndex )\n{",
-               "void CHudSayText :: SayTextPrint( const char *pszBuf, int iBufSize, int clientIndex )\n{\n\tint i;"),
-              ("for ( int i = 0; i < MAX_LINES; i++ )", "for ( i = 0; i < MAX_LINES; i++ )")
           ])
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
