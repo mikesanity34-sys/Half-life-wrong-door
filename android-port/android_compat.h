@@ -33,3 +33,9 @@ static inline char *wdoor_strupr(char *value)
 #ifndef strupr
 #define strupr wdoor_strupr
 #endif
+
+#ifndef _WIN32
+typedef struct { long x; long y; } POINT;
+static inline int GetCursorPos(POINT *p) { if (p) { p->x = 0; p->y = 0; } return 0; }
+static inline int SetCursorPos(int x, int y) { (void)x; (void)y; return 0; }
+#endif
