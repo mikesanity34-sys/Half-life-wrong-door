@@ -437,6 +437,12 @@ jobs:
           patch("source/cl_dll/saytext.cpp", [
               ("if ( i == MAX_LINES )", "int i;\n\tif ( i == MAX_LINES )")
           ])
+          patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
+              ("if ( i > m_pScoreBoard->m_iNumTeams )", "int i;\n\tif ( i > m_pScoreBoard->m_iNumTeams )")
+          ])
+          patch("source/cl_dll/vgui_ScorePanel.cpp", [
+              ("for ( i = 1; i < MAX_PLAYERS; i++ )", "int i, j;\n\tfor ( i = 1; i < MAX_PLAYERS; i++ )")
+          ])
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
           ])
