@@ -50,12 +50,10 @@ jobs:
           from pathlib import Path
           import re
           include_dir = Path("source/utils/vgui/include")
-          # Supply case aliases expected by the old Windows source.
           for header in list(include_dir.glob("*.h")):
               alias = include_dir / header.name.lower()
               if alias != header and not alias.exists():
                   alias.symlink_to(header.name)
-          # Resolve case-mismatched VGUI includes found in the SDK source.
           headers = {p.name.casefold(): p for p in include_dir.glob("*") if p.is_file()}
           for root in [Path("source/cl_dll"), Path("source/game_shared")]:
               for source in root.rglob("*"):
@@ -68,18 +66,20 @@ jobs:
                               alias = include_dir / Path(requested).name
                               if not alias.exists():
                                   alias.symlink_to(candidate.name)
-          # Make legacy enum forward declarations match their int-backed definitions.
           for header in include_dir.glob("*.h"):
               text = header.read_text(errors="ignore")
-              updated = re.sub(
-                  r"\benum\s+(VGUIAPI\s+)?(KeyCode|MouseCode)\b(?!\s*:)",
-                  r"enum \1\2 : int",
-                  text
-              )
-              if header.name == "VGUI_Label.h":
-                  updated = "class Image;" + chr(10) + updated
+              lines = [line for line in text.splitlines()
+                       if not (line.strip().startswith("enum ") and line.strip().endswith(";")
+                               and ("KeyCode" in line or "MouseCode" in line))]
+              updated = chr(10).join(lines) + chr(10)
               if updated != text:
                   header.write_text(updated)
+          (include_dir / "android_vgui_compat.h").write_text(
+              "#include <stddef.h>" + chr(10) +
+              '#include "VGUI_KeyCode.h"' + chr(10) +
+              '#include "VGUI_MouseCode.h"' + chr(10) +
+              "namespace vgui { class Image; }" + chr(10)
+          )
           PY
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
