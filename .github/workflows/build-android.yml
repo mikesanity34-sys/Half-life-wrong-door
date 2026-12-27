@@ -150,6 +150,7 @@ jobs:
               ("SetThink(SUB_Remove);", "SetThink(&CBaseEntity::SUB_Remove);")
           ])
           patch("source/dlls/weapons.h", [("HasWeapon( CBasePlayerItem *pCheckItem );", "BOOL HasWeapon( CBasePlayerItem *pCheckItem );")])
+          patch("source/dlls/NPC_bloodsucker.cpp", [("SetTouch ( LeapTouch );", "SetTouch ( &CBloodSucker::LeapTouch );")])
           patch("source/dlls/util.h", [
               ("#define MAKE_STRING(str)\t((int)str - (int)STRING(0))",
                "#define MAKE_STRING(str)\t((int)((const char *)(str) - (const char *)STRING(0)))")
