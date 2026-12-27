@@ -2,6 +2,8 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stddef.h>
+#include "VGUI_KeyCode.h"
+#include "VGUI_MouseCode.h"
 
 #ifndef _snprintf
 #define _snprintf snprintf
