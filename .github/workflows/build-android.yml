@@ -24,7 +24,7 @@ jobs:
             -o sdk.zip
           mkdir sdk
           unzip -q sdk.zip -d sdk
-          SDK_ROOT="$(find sdk -type f -name cl_dll.dsp -print -quit | xargs dirname | xargs dirname)"
+          SDK_ROOT="$(find sdk -type f -path '*/dlls/hl.dsp' -print -quit | sed 's#/dlls/hl.dsp$##')"
           test -f "$SDK_ROOT/dlls/hl.dsp"
           echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
