@@ -31,7 +31,8 @@ jobs:
       - name: Download Android launcher and FreeVGUI build base
         run: |
           git clone --depth 1 --branch featureful https://github.com/FreeSlave/halflife-featureful.git source
-          test -d source/freevgui
+          git -C source submodule update --init freevgui
+          test -f source/freevgui/CMakeLists.txt
           test -f source/android/gradlew
 
       - name: Overlay Wrong Door SDK and configure ARM64 build
