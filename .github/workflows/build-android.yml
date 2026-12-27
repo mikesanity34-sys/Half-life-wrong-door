@@ -139,8 +139,8 @@ jobs:
           ])
           patch("source/dlls/weapons.h", [("HasWeapon( CBasePlayerItem *pCheckItem );", "BOOL HasWeapon( CBasePlayerItem *pCheckItem );")])
           for name, includes in [
-              ("vgui_defaultinputsignal.h", '#include "VGUI_KeyCode.h"\\n#include "VGUI_MouseCode.h"\\n'),
-              ("vgui_slider2.h", '#include "VGUI_MouseCode.h"\\n')
+              ("vgui_defaultinputsignal.h", '#include "VGUI_KeyCode.h"' + chr(10) + '#include "VGUI_MouseCode.h"' + chr(10)),
+              ("vgui_slider2.h", '#include "VGUI_MouseCode.h"' + chr(10))
           ]:
               p = Path("source/game_shared") / name
               text = p.read_text(errors="ignore")
