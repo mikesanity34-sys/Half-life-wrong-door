@@ -95,10 +95,7 @@ target_link_libraries(hl PRIVATE log android dl m)
 set_target_properties(hl PROPERTIES OUTPUT_NAME "hl_android_arm64")
 
 message(STATUS "Wrong Door client translation units: ${WRONG_DOOR_CLIENT_SOURCES}")
-message(STATUS "Wrong Door server translation units: ${WRONG_DOOR_SERVER_SOURCES}")target_compile_options(client PRIVATE
-    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/android_vgui_compat.h"
-)
-target_include_directories(client PRIVATE
+message(STATUS "Wrong Door server translation units: ${WRONG_DOOR_SERVER_SOURCES}")target_include_directories(client PRIVATE
     cl_dll
     dlls
     dlls/wpn_shared
