@@ -401,18 +401,7 @@ jobs:
           text = text.replace("SetThink ( Animate );", "SetThink ( &CBMortar::Animate );", 1)
           p.write_text(text, encoding="latin-1")
           PY
-          # Fix a loop variable that was scoped only to the preceding for-loop.
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("source/cl_dll/menu.cpp")
-          text = p.read_text(encoding="latin-1")
-          text, count = re.subn(r'\n\s*i = 0;\n\s*while \( i < MAX_MENU_STRING',
-                                '\n\tint i = 0;\n\twhile ( i < MAX_MENU_STRING',
-                                text, count=1)
-          print("menu loop scope fixes:", count)
-          p.write_text(text, encoding="latin-1")
-          PY
+          # Menu loop variable is declared in the following compatibility patch.
           # Finish the old MSVC loop-scope fixes and include the HUD overview declaration.
           python3 - <<'PY'
           from pathlib import Path
