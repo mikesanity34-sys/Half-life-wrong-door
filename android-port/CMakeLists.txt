@@ -36,6 +36,7 @@ if(NOT TARGET vgui)
 endif()
 
 read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/cl_dll/cl_dll.dsp" WRONG_DOOR_CLIENT_SOURCES)
+list(FILTER WRONG_DOOR_CLIENT_SOURCES EXCLUDE REGEX "/inputw32\\.cpp$")
 read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_SOURCES)
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
