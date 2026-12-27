@@ -45,7 +45,7 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/wrongdoor_client_compat.h"
 )
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
-target_compile_options(client PRIVATE "SHELL:-include ${CMAKE_CURRENT_BINARY_DIR}/wrongdoor_client_compat.h")
+target_compile_options(client PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_BINARY_DIR}/wrongdoor_client_compat.h>")
 target_include_directories(client PRIVATE
     cl_dll dlls dlls/wpn_shared common engine pm_shared game_shared network utils/vgui/include
 )
