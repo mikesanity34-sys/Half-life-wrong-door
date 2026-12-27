@@ -46,7 +46,7 @@ target_compile_definitions(client PRIVATE
     CLIENT_DLL CLIENT_WEAPONS
     stricmp=strcasecmp strnicmp=strncasecmp
     _stricmp=strcasecmp _strnicmp=strncasecmp
-    _vsnprintf=vsnprintf _cdecl= __cdecl= dllexport=
+    _vsnprintf=vsnprintf _snprintf=snprintf _cdecl= __cdecl= dllexport=
 )
 target_link_libraries(client PRIVATE vgui log android dl m)
 set_target_properties(client PROPERTIES OUTPUT_NAME "client_android_arm64")
