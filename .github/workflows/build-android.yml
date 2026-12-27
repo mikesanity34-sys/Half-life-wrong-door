@@ -161,6 +161,18 @@ jobs:
           patch("source/dlls/wpn_darkgrenade.cpp", [
               ("SetThink( DestroyItem );", "SetThink( &CDarkGrenade::DestroyItem );")
           ])
+          patch("source/dlls/wpn_hammer.cpp", [
+              ("SetThink( SwingAgain );", "SetThink( &CHammer::SwingAgain );"),
+              ("SetThink( Smack );", "SetThink( &CHammer::Smack );")
+          ])
+          patch("source/dlls/wpn_fist.cpp", [
+              ("SetThink( SwingAgain );", "SetThink( &CFist::SwingAgain );"),
+              ("SetThink( SwingAgain2 );", "SetThink( &CFist::SwingAgain2 );"),
+              ("SetThink( Smack );", "SetThink( &CFist::Smack );")
+          ])
+          patch("source/dlls/wpn_handgrenade.cpp", [
+              ("SetThink( DestroyItem );", "SetThink( &CHandGrenade::DestroyItem );")
+          ])
           util = Path("source/dlls/util.h")
           util_text = util.read_text(encoding="latin-1")
           util_text = util_text.replace("#define MAKE_STRING", "#include <stdint.h>" + chr(10) + "#define MAKE_STRING", 1)
