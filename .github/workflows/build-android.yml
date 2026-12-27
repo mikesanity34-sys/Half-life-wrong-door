@@ -424,10 +424,10 @@ jobs:
           # The original MSVC project relied on loop variables leaking out of prior loops.
           # Declare each variable locally before its first use in these two functions.
           patch("source/cl_dll/status_icons.cpp", [
-              ("if ( i == MAX_ICONSPRITES )", "int i;\\n\\tif ( i == MAX_ICONSPRITES )")
+              ("if ( i == MAX_ICONSPRITES )", "int i;\n\tif ( i == MAX_ICONSPRITES )")
           ])
           patch("source/cl_dll/saytext.cpp", [
-              ("if ( i == MAX_LINES )", "int i;\\n\\tif ( i == MAX_LINES )")
+              ("if ( i == MAX_LINES )", "int i;\n\tif ( i == MAX_LINES )")
           ])
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
