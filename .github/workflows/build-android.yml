@@ -338,6 +338,14 @@ jobs:
                   alias = header.with_name(header.name.lower())
                   if alias != header and not alias.exists():
                       alias.symlink_to(header.name)
+          # Preserve the mixed-case spelling used by this legacy client include.
+          game_shared = Path("source/game_shared")
+          candidates = [p for p in game_shared.rglob("*.h") if p.name.lower() == "vgui_loadtga.h"]
+          if not candidates:
+              raise SystemExit("SDK is missing the VGUI LoadTGA header")
+          requested = game_shared / "vgui_LoadTGA.h"
+          if not requested.exists():
+              requested.symlink_to(candidates[0].relative_to(game_shared))
           PY
           # Repair old C++ declarations and case-sensitive custom VGUI includes.
           python3 - <<'PY'
