@@ -419,6 +419,7 @@ jobs:
           # Finish the old MSVC loop-scope fixes and include the HUD overview declaration.
           python3 - <<'PY'
           from pathlib import Path
+          import re
           def patch(path, pairs):
               p = Path(path)
               text = p.read_text(encoding="latin-1")
