@@ -57,7 +57,7 @@ jobs:
               text = header.read_text(errors="ignore")
               updated = text.replace("enum KeyCode;", "enum KeyCode : int;").replace("enum MouseCode;", "enum MouseCode : int;").replace("enum  KeyCode;", "enum KeyCode : int;").replace("enum  MouseCode;", "enum MouseCode : int;")
               if header.name == "VGUI_Label.h":
-                  updated = updated.replace("class Panel;", "class Image;\\nclass Panel;", 1)
+                  updated = updated.replace("class Panel;", "class Image;" + chr(10) + "class Panel;", 1)
               if updated != text:
                   header.write_text(updated)
           PY
@@ -86,6 +86,8 @@ jobs:
                       if updated != text:
                           path.write_text(updated)
           PY
+          # MSVC accepted token-pasting after a dot; Clang correctly rejects it.
+          sed -i 's/gHUD\\.##y/gHUD.y/g' source/cl_dll/cl_util.h
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
           python3 - <<'PY'
