@@ -95,4 +95,59 @@ target_link_libraries(hl PRIVATE log android dl m)
 set_target_properties(hl PROPERTIES OUTPUT_NAME "hl_android_arm64")
 
 message(STATUS "Wrong Door client translation units: ${WRONG_DOOR_CLIENT_SOURCES}")
+message(STATUS "Wrong Door server translation units: ${WRONG_DOOR_SERVER_SOURCES}")target_compile_options(client PRIVATE
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/android_vgui_compat.h"
+)
+target_include_directories(client PRIVATE
+    cl_dll
+    dlls
+    dlls/wpn_shared
+    common
+    engine
+    pm_shared
+    game_shared
+    network
+    utils/vgui/include
+)
+target_compile_definitions(client PRIVATE
+    CLIENT_DLL
+    CLIENT_WEAPONS
+    stricmp=strcasecmp
+    strnicmp=strncasecmp
+    _stricmp=strcasecmp
+    _strnicmp=strncasecmp
+    _vsnprintf=vsnprintf
+    _cdecl=
+    __cdecl=
+    dllexport=
+)
+target_link_libraries(client PRIVATE vgui log android dl m)
+set_target_properties(client PROPERTIES OUTPUT_NAME "client_android_arm64")
+
+add_library(hl SHARED ${WRONG_DOOR_SERVER_SOURCES})
+target_include_directories(hl PRIVATE
+    dlls
+    dlls/wpn_shared
+    common
+    engine
+    pm_shared
+    game_shared
+    network
+)
+target_compile_definitions(hl PRIVATE
+    QUIVER
+    VOXEL
+    QUAKE2
+    VALVE_DLL
+    CLIENT_WEAPONS
+    stricmp=strcasecmp
+    strnicmp=strncasecmp
+    _stricmp=strcasecmp
+    _strnicmp=strncasecmp
+    _vsnprintf=vsnprintf
+)
+target_link_libraries(hl PRIVATE log android dl m)
+set_target_properties(hl PROPERTIES OUTPUT_NAME "hl_android_arm64")
+
+message(STATUS "Wrong Door client translation units: ${WRONG_DOOR_CLIENT_SOURCES}")
 message(STATUS "Wrong Door server translation units: ${WRONG_DOOR_SERVER_SOURCES}")
