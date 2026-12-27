@@ -55,7 +55,14 @@ jobs:
               if alias != header and not alias.exists():
                   alias.symlink_to(header.name)
               text = header.read_text(errors="ignore")
-              updated = text.replace("enum KeyCode;", "enum KeyCode : int;").replace("enum MouseCode;", "enum MouseCode : int;").replace("enum  KeyCode;", "enum KeyCode : int;").replace("enum  MouseCode;", "enum MouseCode : int;")
+              need_key = "enum KeyCode" in text
+              need_mouse = "enum MouseCode" in text
+              updated = text.replace("enum KeyCode : int;", "").replace("enum MouseCode : int;", "")
+              updated = updated.replace("enum KeyCode;", "").replace("enum MouseCode;", "")
+              if need_key and "VGUI_KeyCode.h" not in updated:
+                  updated = updated.replace("#include<VGUI.h>", "#include<VGUI.h>\\n#include<VGUI_KeyCode.h>", 1)
+              if need_mouse and "VGUI_MouseCode.h" not in updated:
+                  updated = updated.replace("#include<VGUI.h>", "#include<VGUI.h>\\n#include<VGUI_MouseCode.h>", 1)
               if header.name == "VGUI_Label.h":
                   updated = updated.replace("class Panel;", "class Image;" + chr(10) + "class Panel;", 1)
               if header.name == "VGUI_KeyCode.h":
@@ -113,6 +120,23 @@ jobs:
           old_return = text.index("return 1;", start)
           text = text[:old_return] + "static unsigned int next_index = 1;" + chr(10) + chr(9) + "return next_index++;" + text[old_return + len("return 1;"):]
           render.write_text(text, encoding="latin-1")
+          PY
+          # Small MSVC-tolerated declarations that Clang correctly rejects.
+          python3 - <<'PY'
+          from pathlib import Path
+          def patch(path, replacements):
+              p = Path(path)
+              text = p.read_text(encoding="latin-1")
+              for old, new in replacements:
+                  text = text.replace(old, new)
+              p.write_text(text, encoding="latin-1")
+          patch("source/dlls/util.h", [("#ifndef UTIL_H", "#ifndef UTIL_H\\n#include <string.h>")])
+          patch("source/dlls/player.h", [("void CBasePlayer::TabulateAmmo( void );", "void TabulateAmmo( void );")])
+          patch("source/dlls/effects.h", [
+              ("SetThink(AnimateUntilDead);", "SetThink(&CSprite::AnimateUntilDead);"),
+              ("SetThink(SUB_Remove);", "SetThink(&CBaseEntity::SUB_Remove);")
+          ])
+          patch("source/dlls/weapons.h", [("HasWeapon( CBasePlayerItem *pCheckItem );", "BOOL HasWeapon( CBasePlayerItem *pCheckItem );")])
           PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
