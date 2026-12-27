@@ -443,6 +443,11 @@ jobs:
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ("for ( i = 1; i < MAX_PLAYERS; i++ )", "int i, j;\n\tfor ( i = 1; i < MAX_PLAYERS; i++ )")
           ])
+          # The Windows-only try/catch wraps an incomplete VGUI exception type.
+          # Android must not compile that Windows exception block.
+          patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
+              ("#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
+          ])
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
           ])
