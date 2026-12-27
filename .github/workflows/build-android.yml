@@ -64,6 +64,14 @@ jobs:
                   updated = updated.replace("enum VGUIAPI MouseCode\\n{", "enum VGUIAPI MouseCode : int\\n{")
               if updated != text:
                   header.write_text(updated)
+          # Ensure the enum definitions use the same fixed underlying type as their forward declarations.
+          for name, enum_name in [("VGUI_KeyCode.h", "KeyCode"), ("VGUI_MouseCode.h", "MouseCode")]:
+              path = include_dir / name
+              text = path.read_text(errors="ignore")
+              declaration = "enum VGUIAPI " + enum_name
+              if declaration + " :" not in text:
+                  text = text.replace(declaration, declaration + " : int", 1)
+                  path.write_text(text)
           PY
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
