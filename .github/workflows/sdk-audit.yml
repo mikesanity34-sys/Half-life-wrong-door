@@ -1,8 +1,6 @@
 name: Wrong Door SDK and assets audit
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
