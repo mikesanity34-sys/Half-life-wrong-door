@@ -45,6 +45,26 @@ jobs:
           done
           mkdir -p source/utils/vgui/include
           cp -a "$SDK_ROOT/utils/vgui/include/." source/utils/vgui/include/
+          # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
+          python3 - <<'PY'
+          from pathlib import Path
+          roots = [Path("source/cl_dll"), Path("source/dlls"), Path("source/common"),
+                   Path("source/pm_shared"), Path("source/game_shared")]
+          replacements = {
+              '"STDIO.H"': '<stdio.h>',
+              '"STDLIB.H"': '<stdlib.h>',
+              '"MATH.H"': '<math.h>',
+          }
+          for root in roots:
+              for path in root.rglob("*"):
+                  if path.is_file() and path.suffix.lower() in {".h", ".hpp", ".c", ".cpp"}:
+                      text = path.read_text(errors="ignore")
+                      updated = text
+                      for old, new in replacements.items():
+                          updated = updated.replace(old, new)
+                      if updated != text:
+                          path.write_text(updated)
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
           python3 - <<'PY'
