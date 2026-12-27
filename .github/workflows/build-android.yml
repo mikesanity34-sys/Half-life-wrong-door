@@ -55,7 +55,7 @@ jobs:
               if alias != header and not alias.exists():
                   alias.symlink_to(header.name)
               text = header.read_text(errors="ignore")
-              updated = re.sub(r"enum\\s+(KeyCode|MouseCode)\\s*;", r"enum \\1 : int;", text)
+              updated = text.replace("enum KeyCode;", "enum KeyCode : int;").replace("enum MouseCode;", "enum MouseCode : int;").replace("enum  KeyCode;", "enum KeyCode : int;").replace("enum  MouseCode;", "enum MouseCode : int;")
               if header.name == "VGUI_Label.h":
                   updated = updated.replace("namespace vgui\\n{", "namespace vgui\\n{\\nclass Image;")
               if updated != text:
