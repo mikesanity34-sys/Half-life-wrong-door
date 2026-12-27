@@ -143,7 +143,7 @@ jobs:
               for old, new in replacements:
                   text = text.replace(old, new)
               p.write_text(text, encoding="latin-1")
-          patch("source/dlls/util.h", [("// Misc utility code", "#include <string.h>\\n// Misc utility code")])
+          patch("source/dlls/util.h", [("// Misc utility code", "#include <string.h>\n// Misc utility code")])
           patch("source/dlls/player.h", [("void CBasePlayer::TabulateAmmo( void );", "void TabulateAmmo( void );")])
           patch("source/dlls/effects.h", [
               ("SetThink(AnimateUntilDead);", "SetThink(&CSprite::AnimateUntilDead);"),
@@ -401,7 +401,7 @@ jobs:
           from pathlib import Path
           p = Path("source/cl_dll/menu.cpp")
           text = p.read_text(encoding="latin-1")
-          text = text.replace("\\n\\ti = 0;\\n\\twhile ( i < MAX_MENU_STRING", "\\n\\tint i = 0;\\n\\twhile ( i < MAX_MENU_STRING", 1)
+          text = text.replace("\n\ti = 0;\n\twhile ( i < MAX_MENU_STRING", "\n\tint i = 0;\n\twhile ( i < MAX_MENU_STRING", 1)
           p.write_text(text, encoding="latin-1")
           p = Path("source/cl_dll/in_camera.cpp")
           text = p.read_text(encoding="latin-1").replace('#include "android_compat.h"', '#include "../android_compat.h"')
@@ -454,14 +454,14 @@ jobs:
               if score_text.count(signature) != 1:
                   raise SystemExit(f"Expected exactly one {signature} definition")
               method_start = score_text.index(signature)
-              next_method = score_text.find("\\nvoid ScorePanel::", method_start + len(signature))
+              next_method = score_text.find("\nvoid ScorePanel::", method_start + len(signature))
               method_end = next_method if next_method != -1 else len(score_text)
               body = score_text[method_start:method_end]
               opening = body.find("{", len(signature))
               if opening == -1:
                   raise SystemExit(f"Could not find {method} body")
               if "int i, j;" not in body[opening:opening + 100]:
-                  body = body[:opening + 1] + "\\n\\tint i, j;" + body[opening + 1:]
+                  body = body[:opening + 1] + "\n\tint i, j;" + body[opening + 1:]
               inner_loop = "for ( int j = 1; j <= m_iNumTeams; j++ )"
               if body.count(inner_loop) != 1:
                   raise SystemExit(f"Expected one inner j loop in {method}; found {body.count(inner_loop)}")
@@ -472,7 +472,7 @@ jobs:
           verify = score.read_text(encoding="latin-1")
           for method in ("SortTeams", "RebuildTeams"):
               method_start = verify.index(f"void ScorePanel::{method}()")
-              next_method = verify.find("\\nvoid ScorePanel::", method_start + 1)
+              next_method = verify.find("\nvoid ScorePanel::", method_start + 1)
               body = verify[method_start:next_method if next_method != -1 else len(verify)]
               opening = body.find("{")
               if "int i, j;" not in body[opening:opening + 100]:
