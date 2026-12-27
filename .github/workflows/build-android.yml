@@ -60,7 +60,7 @@ jobs:
               for source in root.rglob("*"):
                   if source.is_file() and source.suffix.lower() in {".h", ".hpp", ".cpp", ".c"}:
                       content = source.read_text(errors="ignore")
-                      for match in re.finditer(r'#include\\s*"([^"]+)"', content):
+                      for match in re.finditer(r'#include\s*"([^"]+)"', content):
                           requested = match.group(1)
                           candidate = headers.get(Path(requested).name.casefold())
                           if candidate and candidate.name != Path(requested).name:
