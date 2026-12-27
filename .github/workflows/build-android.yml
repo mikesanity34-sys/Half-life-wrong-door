@@ -393,6 +393,14 @@ jobs:
           text = p.read_text(encoding="latin-1").replace('#include "android_compat.h"', '#include "../android_compat.h"')
           p.write_text(text, encoding="latin-1")
           PY
+          # Correct the legacy member-function callback syntax in Big Momma.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/dlls/NPC_bigmomma.cpp")
+          text = p.read_text(encoding="latin-1")
+          text = text.replace("SetThink ( Animate );", "SetThink ( &CBMortar::Animate );", 1)
+          p.write_text(text, encoding="latin-1")
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
           cp android-port/android_compat.h source/android_compat.h
 
