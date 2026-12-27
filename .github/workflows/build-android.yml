@@ -158,6 +158,9 @@ jobs:
               ("SetThink( SwingAgain );", "SetThink( &CCrowbar::SwingAgain );"),
               ("SetThink( Smack );", "SetThink( &CCrowbar::Smack );")
           ])
+          patch("source/dlls/wpn_darkgrenade.cpp", [
+              ("SetThink( DestroyItem );", "SetThink( &CDarkGrenade::DestroyItem );")
+          ])
           util = Path("source/dlls/util.h")
           util_text = util.read_text(encoding="latin-1")
           util_text = util_text.replace("#define MAKE_STRING", "#include <stdint.h>" + chr(10) + "#define MAKE_STRING", 1)
