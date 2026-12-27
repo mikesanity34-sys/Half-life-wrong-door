@@ -176,6 +176,12 @@ jobs:
           patch("source/dlls/wpn_kmedkit.cpp", [
               ("SetThink( DestroyItem );", "SetThink( &Ckmedkit::DestroyItem );")
           ])
+          patch("source/dlls/wpn_satchel.cpp", [
+              ("SetTouch( SatchelSlide );", "SetTouch( &CSatchelCharge::SatchelSlide );"),
+              ("SetUse( DetonateUse );", "SetUse( &CSatchelCharge::DetonateUse );"),
+              ("SetThink( SatchelThink );", "SetThink( &CSatchelCharge::SatchelThink );"),
+              ("SetThink( DestroyItem );", "SetThink( &CSatchel::DestroyItem );")
+          ])
           patch("source/dlls/wpn_kmedkit.cpp", [
               ("SetThink( DestroyItem );", "SetThink( &Ckmedkit::DestroyItem );")
           ])
