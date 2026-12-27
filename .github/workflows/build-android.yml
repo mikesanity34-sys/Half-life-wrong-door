@@ -54,14 +54,14 @@ jobs:
           vgui_main = include_dir / "VGUI.h"
           vgui_text = vgui_main.read_text(errors="ignore")
           if "#include <stddef.h>" not in vgui_text:
-              vgui_text = vgui_text.replace("#define VGUI_H", "#define VGUI_H\\n#include <stddef.h>", 1)
+              vgui_text = vgui_text.replace("#define VGUI_H", "#define VGUI_H\n#include <stddef.h>", 1)
               vgui_main.write_text(vgui_text)
           # Match enum forward declarations in game_shared to the SDK's int-backed definitions.
           for root in [Path("source/cl_dll"), Path("source/game_shared"), include_dir]:
               for header in root.rglob("*.h"):
                   text = header.read_text(errors="ignore")
-                  updated = re.sub(r"enum\\s+(KeyCode|MouseCode)\\s*;", r"enum \\1 : int;", text)
-                  updated = re.sub(r"enum\\s+VGUIAPI\\s+(KeyCode|MouseCode)\\b(?!\\s*:)", r"enum VGUIAPI \\1 : int", updated)
+                  updated = re.sub(r"enum\s+(KeyCode|MouseCode)\s*;", r"enum \1 : int;", text)
+                  updated = re.sub(r"enum\s+VGUIAPI\s+(KeyCode|MouseCode)\b(?!\s*:)", r"enum VGUIAPI \1 : int", updated)
                   if updated != text:
                       header.write_text(updated)
           for header in list(include_dir.glob("*.h")):
