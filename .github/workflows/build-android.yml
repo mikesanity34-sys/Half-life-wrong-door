@@ -72,8 +72,8 @@ jobs:
           for header in include_dir.glob("*.h"):
               text = header.read_text(errors="ignore")
               updated = re.sub(
-                  r"^\\s*enum\\s+(KeyCode|MouseCode)\\s*;",
-                  r"enum \\1 : int;",
+                  r"^\s*enum\s+(KeyCode|MouseCode)\s*;",
+                  r"enum \1 : int;",
                   text,
                   flags=re.MULTILINE
               )
