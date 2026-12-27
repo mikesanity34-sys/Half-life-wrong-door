@@ -72,10 +72,9 @@ jobs:
           for header in include_dir.glob("*.h"):
               text = header.read_text(errors="ignore")
               updated = re.sub(
-                  r"^\s*enum\s+(KeyCode|MouseCode)\s*;",
-                  r"enum \1 : int;",
-                  text,
-                  flags=re.MULTILINE
+                  r"\benum\s+(VGUIAPI\s+)?(KeyCode|MouseCode)\b(?!\s*:)",
+                  r"enum \1\2 : int",
+                  text
               )
               if header.name == "VGUI_Label.h":
                   updated = "class Image;" + chr(10) + updated
