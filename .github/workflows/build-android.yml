@@ -450,27 +450,40 @@ jobs:
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
           signature = "void ScorePanel::RebuildTeams()"
-          if signature not in score_text:
-              raise SystemExit("Could not locate ScorePanel::RebuildTeams()")
-          start = score_text.index(signature)
-          brace = score_text.index("{", start)
-          body_start = brace + 1
-          following = score_text[body_start:body_start + 160]
-          if "int i, j;" not in following:
-              score_text = score_text[:body_start] + "\n\tint i, j;" + score_text[body_start:]
+          loop = "for ( i = 1; i < MAX_PLAYERS; i++ )"
+          loop_pos = score_text.find(loop)
+          if loop_pos < 0:
+              raise SystemExit("Could not locate the MAX_PLAYERS loop in ScorePanel")
+          start = score_text.rfind(signature, 0, loop_pos)
+          if start < 0:
+              raise SystemExit("Could not locate RebuildTeams before its MAX_PLAYERS loop")
+          brace = score_text.find("{", start)
+          if brace < 0 or brace > loop_pos:
+              raise SystemExit("Could not locate RebuildTeams function body")
+          body = score_text[brace + 1:loop_pos]
+          if "int i, j;" not in body:
+              score_text = score_text[:brace + 1] + "\n\tint i, j;" + score_text[brace + 1:]
           score.write_text(score_text, encoding="latin-1")
+          verify = score.read_text(encoding="latin-1")
+          verify_loop = verify.find(loop)
+          verify_func = verify.rfind(signature, 0, verify_loop)
+          verify_brace = verify.find("{", verify_func)
+          if "int i, j;" not in verify[verify_brace:verify_loop]:
+              raise SystemExit("ScorePanel loop-index patch verification failed")
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ('sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
                'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
           ])
           # The Windows-only try/catch wraps an incomplete VGUI exception type.
           # Android must not compile that Windows exception block.
-          patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
-              ("#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
-          ])
-          patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
-              ("#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
-          ])
+          # Exclude every Windows-only exception section from Android compilation.
+          viewport = Path("source/cl_dll/vgui_TeamFortressViewport.cpp")
+          viewport_text = viewport.read_text(encoding="latin-1")
+          viewport_text = viewport_text.replace(
+              "#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
+          viewport.write_text(viewport_text, encoding="latin-1")
+          if "catch( CException *e )" in viewport_text and "#ifdef _WIN32" in viewport_text:
+              raise SystemExit("Windows exception guard verification failed")
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
           ])
