@@ -445,13 +445,20 @@ jobs:
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
               ("if ( i > m_pScoreBoard->m_iNumTeams )", "int i;\n\tif ( i > m_pScoreBoard->m_iNumTeams )")
           ])
-          patch("source/cl_dll/vgui_ScorePanel.cpp", [
-              ("for ( i = 1; i < MAX_PLAYERS; i++ )", "int i, j;\n\tfor ( i = 1; i < MAX_PLAYERS; i++ )")
-          ])
-          # RebuildTeams has a second independent legacy loop-index scope.
-          patch("source/cl_dll/vgui_ScorePanel.cpp", [
-              ("for ( i = 1; i < MAX_PLAYERS; i++ )", "int i, j;\n\tfor ( i = 1; i < MAX_PLAYERS; i++ )")
-          ])
+          # Keep the declaration in the original function, and declare the
+          # independent loop indices in RebuildTeams itself.
+          score = Path("source/cl_dll/vgui_ScorePanel.cpp")
+          score_text = score.read_text(encoding="latin-1")
+          signature = "void ScorePanel::RebuildTeams()"
+          if signature not in score_text:
+              raise SystemExit("Could not locate ScorePanel::RebuildTeams()")
+          start = score_text.index(signature)
+          brace = score_text.index("{", start)
+          body_start = brace + 1
+          following = score_text[body_start:body_start + 160]
+          if "int i, j;" not in following:
+              score_text = score_text[:body_start] + "\n\tint i, j;" + score_text[body_start:]
+          score.write_text(score_text, encoding="latin-1")
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ('sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
                'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
