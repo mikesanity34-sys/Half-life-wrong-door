@@ -261,6 +261,12 @@ jobs:
           patch("source/game_shared/vgui_listbox.h", [
               ('#include "VGUI_Slider2.h"', '#include "vgui_slider2.h"')
           ])
+          patch("source/game_shared/vgui_listbox.h", [
+              ('#include "VGUI_ScrollBar2.h"', '#include "vgui_scrollbar2.h"')
+          ])
+          patch("source/cl_dll/hud_servers.cpp", [
+              ('#include <winsock.h>', '#include <arpa/inet.h>')
+          ])
           patch("source/cl_dll/hud_redraw.cpp", [
               ("static m_flShotTime = 0;", "static float m_flShotTime = 0;"),
               ("for ( char *szIt = szString; *szIt != 0; szIt++ )",
