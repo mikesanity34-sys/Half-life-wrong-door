@@ -44,8 +44,8 @@ read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
 target_compile_options(client PRIVATE
-    -include "${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h"
-    -include "${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h"
+    "-include${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h"
+    "-include${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h"
 )
 target_include_directories(client PRIVATE
     cl_dll
