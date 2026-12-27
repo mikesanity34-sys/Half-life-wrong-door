@@ -75,7 +75,7 @@ jobs:
                   text
               )
               if header.name == "VGUI_Label.h":
-                  updated = re.sub(r'(namespace\\s+vgui\\s*\\{)', r'\\1' + chr(10) + 'class Image;', updated, count=1)
+                  updated = re.sub(r'(namespace\s+vgui\s*\{)', r'\1' + chr(10) + 'class Image;', updated, count=1)
               if updated != text:
                   header.write_text(updated)
           PY
