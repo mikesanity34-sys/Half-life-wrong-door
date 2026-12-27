@@ -491,6 +491,23 @@ jobs:
                   raise SystemExit(f"{method} index declaration verification failed")
               if "for ( j = 1; j <= m_iNumTeams; j++ )" not in body:
                   raise SystemExit(f"{method} j-loop verification failed")
+          # Fix the three ScorePanel Clang errors found in the latest build.
+          score_path = Path("source/cl_dll/vgui_ScorePanel.cpp")
+          score_text = score_path.read_text(encoding="latin-1")
+          score_fixes = [
+              ("for(row=0; row < NUM_ROWS; row++)",
+               "int row;\n\tfor(row=0; row < NUM_ROWS; row++)"),
+              ("sprintf( sz2, gViewPort->GetTeamName(team_info->teamnumber) );",
+               'sprintf( sz2, "%s", gViewPort->GetTeamName(team_info->teamnumber) );'),
+              ('sprintf( string2, CHudTextMessage::BufferedLocaliseTextString( "#No_longer_hear_that_player" ) );',
+               'sprintf( string2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#No_longer_hear_that_player" ) );')
+          ]
+          for old, new in score_fixes:
+              count = score_text.count(old)
+              if count != 1:
+                  raise SystemExit(f"Expected exactly one ScorePanel pattern, found {count}: {old}")
+              score_text = score_text.replace(old, new, 1)
+          score_path.write_text(score_text, encoding="latin-1")
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ('sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
                'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
