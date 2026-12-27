@@ -340,16 +340,26 @@ jobs:
                       alias.symlink_to(header.name)
           # Preserve the mixed-case spelling used by this legacy client include.
           game_shared = Path("source/game_shared")
-          source_root = Path("source")
-          candidates = [p for p in source_root.rglob("*")
-                        if p.is_file() and p.suffix.lower() in {".h", ".hpp"}
-                        and p.name.casefold() == "vgui_loadtga.h"]
-          if not candidates:
-              raise SystemExit("SDK is missing VGUI_LoadTGA.h; checked all overlaid SDK headers")
+          # This SDK omits the small declaration header for its own VGUI TGA loader.
+          # Keep the SDK implementation, and supply only the matching public declarations.
+          implementation = game_shared / "vgui_loadtga.cpp"
+          if not implementation.is_file():
+              raise SystemExit("SDK is missing game_shared/vgui_loadtga.cpp; cannot provide a safe header shim")
+          header = game_shared / "vgui_loadtga.h"
+          if not header.exists():
+              header.write_text(
+                  "#pragma once\\n"
+                  "#ifndef VGUI_LOADTGA_H\\n"
+                  "#define VGUI_LOADTGA_H\\n"
+                  '#include "VGUI_BitmapTGA.h"\\n'
+                  "vgui::BitmapTGA *vgui_LoadTGA(char const *pFilename);\\n"
+                  "vgui::BitmapTGA *vgui_LoadTGANoInvertAlpha(char const *pFilename);\\n"
+                  "#endif\\n",
+                  encoding="latin-1"
+              )
           requested = game_shared / "vgui_LoadTGA.h"
           if not requested.exists():
-              import os
-              requested.symlink_to(os.path.relpath(candidates[0].resolve(), game_shared.resolve()))
+              requested.symlink_to(header.name)
           # Some SDK game DLL sources retain the original engine utils/common include path.
           utils_common = Path("source/utils/common")
           if not utils_common.exists():
