@@ -249,6 +249,15 @@ jobs:
               ('#include "hud.h"', '#include "hud.h"\n#include <stdint.h>'),
               ("(int)pTemp", "(int)(uintptr_t)pTemp")
           ])
+          patch("source/dlls/NPC_barney_tr.cpp", [
+              ("SetUse( FollowerUse );", "SetUse( &CBarney_Tr::FollowerUse );")
+          ])
+          patch("source/cl_dll/health.cpp", [
+              ("for ( i = 0; i < NUM_DMG_TYPES; i++ )", "for ( int i = 0; i < NUM_DMG_TYPES; i++ )")
+          ])
+          patch("source/cl_dll/hud.cpp", [
+              ('#include "vgui_scorepanel.h"', '#include "vgui_ScorePanel.h"')
+          ])
           patch("source/cl_dll/death.cpp", [
               ("for ( int i = 0; i < MAX_DEATHNOTICES; i++ )",
                "int i;\n\tfor ( i = 0; i < MAX_DEATHNOTICES; i++ )")
