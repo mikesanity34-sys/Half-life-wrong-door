@@ -15,6 +15,7 @@ endif()
 function(read_legacy_sources project_file output_var)
     file(STRINGS "${project_file}" source_lines
         REGEX "^SOURCE=.*\\.(cpp|c)$")
+    get_filename_component(project_dir "${project_file}" DIRECTORY)
     set(source_files)
     foreach(line IN LISTS source_lines)
         string(REGEX REPLACE "^SOURCE=" "" source "${line}")
