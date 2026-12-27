@@ -476,9 +476,10 @@ jobs:
               if "int i, j;" not in body[opening:opening + 100]:
                   body = body[:opening + 1] + "\n\tint i, j;" + body[opening + 1:]
               inner_loop = "for ( int j = 1; j <= m_iNumTeams; j++ )"
-              if body.count(inner_loop) != 1:
-                  raise SystemExit(f"Expected one inner j loop in {method}; found {body.count(inner_loop)}")
-              body = body.replace(inner_loop, "for ( j = 1; j <= m_iNumTeams; j++ )", 1)
+              loop_count = body.count(inner_loop)
+              if loop_count == 0:
+                  raise SystemExit(f"Could not find an inner j loop in {method}")
+              body = body.replace(inner_loop, "for ( j = 1; j <= m_iNumTeams; j++ )")
               score_text = score_text[:method_start] + body + score_text[method_end:]
           score.write_text(score_text, encoding="latin-1")
           # Verify both function-scoped declarations and loop updates.
