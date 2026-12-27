@@ -87,7 +87,11 @@ jobs:
                           path.write_text(updated)
           PY
           # MSVC accepted token-pasting after a dot; Clang correctly rejects it.
-          sed -i 's/gHUD\\.##y/gHUD.y/g' source/cl_dll/cl_util.h
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("source/cl_dll/cl_util.h")
+          path.write_text(path.read_text().replace("gHUD.##y", "gHUD.y"))
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
           python3 - <<'PY'
