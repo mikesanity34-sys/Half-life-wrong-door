@@ -2,6 +2,20 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stddef.h>
+#include <strings.h>
+
+#ifndef CALLBACK
+#define CALLBACK
+#endif
+#ifndef __cdecl
+#define __cdecl
+#endif
+#ifndef _cdecl
+#define _cdecl
+#endif
+#ifndef stricmp
+#define stricmp strcasecmp
+#endif
 
 #ifndef _snprintf
 #define _snprintf snprintf
