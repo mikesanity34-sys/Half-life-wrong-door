@@ -58,6 +58,10 @@ jobs:
               updated = text.replace("enum KeyCode;", "enum KeyCode : int;").replace("enum MouseCode;", "enum MouseCode : int;").replace("enum  KeyCode;", "enum KeyCode : int;").replace("enum  MouseCode;", "enum MouseCode : int;")
               if header.name == "VGUI_Label.h":
                   updated = updated.replace("class Panel;", "class Image;" + chr(10) + "class Panel;", 1)
+              if header.name == "VGUI_KeyCode.h":
+                  updated = updated.replace("enum VGUIAPI KeyCode\\n{", "enum VGUIAPI KeyCode : int\\n{")
+              if header.name == "VGUI_MouseCode.h":
+                  updated = updated.replace("enum VGUIAPI MouseCode\\n{", "enum VGUIAPI MouseCode : int\\n{")
               if updated != text:
                   header.write_text(updated)
           PY
