@@ -59,6 +59,7 @@ jobs:
               need_mouse = "enum MouseCode" in text
               updated = text.replace("enum KeyCode : int;", "").replace("enum MouseCode : int;", "")
               updated = updated.replace("enum KeyCode;", "").replace("enum MouseCode;", "")
+              updated = updated.replace("enum  KeyCode;", "").replace("enum  MouseCode;", "")
               if need_key and "VGUI_KeyCode.h" not in updated:
                   updated = updated.replace("#include<VGUI.h>", "#include<VGUI.h>\\n#include<VGUI_KeyCode.h>", 1)
               if need_mouse and "VGUI_MouseCode.h" not in updated:
@@ -137,6 +138,15 @@ jobs:
               ("SetThink(SUB_Remove);", "SetThink(&CBaseEntity::SUB_Remove);")
           ])
           patch("source/dlls/weapons.h", [("HasWeapon( CBasePlayerItem *pCheckItem );", "BOOL HasWeapon( CBasePlayerItem *pCheckItem );")])
+          for name, includes in [
+              ("vgui_defaultinputsignal.h", '#include "VGUI_KeyCode.h"\\n#include "VGUI_MouseCode.h"\\n'),
+              ("vgui_slider2.h", '#include "VGUI_MouseCode.h"\\n')
+          ]:
+              p = Path("source/game_shared") / name
+              text = p.read_text(errors="ignore")
+              if includes.strip().splitlines()[0] not in text:
+                  text = text.replace("namespace vgui", includes + "namespace vgui", 1)
+                  p.write_text(text)
           PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
