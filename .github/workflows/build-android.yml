@@ -45,16 +45,17 @@ jobs:
           done
           mkdir -p source/utils/vgui/include
           cp -a "$SDK_ROOT/utils/vgui/include/." source/utils/vgui/include/
-          # Add case-compatible VGUI header aliases and modern C++ enum forward declarations.
+          # Prepare the legacy VGUI headers for modern Android clang.
           python3 - <<'PY'
           from pathlib import Path
           import re
           include_dir = Path("source/utils/vgui/include")
-          for header in include_dir.glob("*.h"):
+          # Supply case aliases expected by the old Windows source.
+          for header in list(include_dir.glob("*.h")):
               alias = include_dir / header.name.lower()
               if alias != header and not alias.exists():
                   alias.symlink_to(header.name)
-          # Resolve SDK includes whose capitalization differs from the actual header filenames.
+          # Resolve case-mismatched VGUI includes found in the SDK source.
           headers = {p.name.casefold(): p for p in include_dir.glob("*") if p.is_file()}
           for root in [Path("source/cl_dll"), Path("source/game_shared")]:
               for source in root.rglob("*"):
@@ -67,32 +68,21 @@ jobs:
                               alias = include_dir / Path(requested).name
                               if not alias.exists():
                                   alias.symlink_to(candidate.name)
+          # Remove obsolete enum forward declarations; the compatibility header defines them first.
+          for header in include_dir.glob("*.h"):
               text = header.read_text(errors="ignore")
-              need_key = "enum KeyCode" in text
-              need_mouse = "enum MouseCode" in text
-              updated = text.replace("enum KeyCode : int;", "").replace("enum MouseCode : int;", "")
-              updated = updated.replace("enum KeyCode;", "").replace("enum MouseCode;", "")
-              updated = updated.replace("enum  KeyCode;", "").replace("enum  MouseCode;", "")
-              if need_key and "VGUI_KeyCode.h" not in updated:
-                  updated = updated.replace("#include<VGUI.h>", "#include<VGUI.h>\\n#include<VGUI_KeyCode.h>", 1)
-              if need_mouse and "VGUI_MouseCode.h" not in updated:
-                  updated = updated.replace("#include<VGUI.h>", "#include<VGUI.h>\\n#include<VGUI_MouseCode.h>", 1)
-              if header.name == "VGUI_Label.h":
-                  updated = updated.replace("class Panel;", "class Image;" + chr(10) + "class Panel;", 1)
-              if header.name == "VGUI_KeyCode.h":
-                  updated = updated.replace("enum VGUIAPI KeyCode\\n{", "enum VGUIAPI KeyCode : int\\n{")
-              if header.name == "VGUI_MouseCode.h":
-                  updated = updated.replace("enum VGUIAPI MouseCode\\n{", "enum VGUIAPI MouseCode : int\\n{")
+              lines = [line for line in text.splitlines()
+                       if not (line.strip().startswith("enum ") and line.strip().endswith(";")
+                               and ("KeyCode" in line or "MouseCode" in line))]
+              updated = chr(10).join(lines) + chr(10)
               if updated != text:
                   header.write_text(updated)
-          # Ensure the enum definitions use the same fixed underlying type as their forward declarations.
-          for name, enum_name in [("VGUI_KeyCode.h", "KeyCode"), ("VGUI_MouseCode.h", "MouseCode")]:
-              path = include_dir / name
-              text = path.read_text(errors="ignore")
-              declaration = "enum VGUIAPI " + enum_name
-              if declaration + " :" not in text:
-                  text = text.replace(declaration, declaration + " : int", 1)
-                  path.write_text(text)
+          (include_dir / "android_vgui_compat.h").write_text(
+              "#include <stddef.h>" + chr(10) +
+              '#include "VGUI_KeyCode.h"' + chr(10) +
+              '#include "VGUI_MouseCode.h"' + chr(10) +
+              "namespace vgui { class Image; }" + chr(10)
+          )
           PY
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
