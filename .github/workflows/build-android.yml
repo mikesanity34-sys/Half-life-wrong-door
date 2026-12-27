@@ -264,7 +264,7 @@ jobs:
           patch("source/cl_dll/hud_redraw.cpp", [
               ("static m_flShotTime = 0;", "static float m_flShotTime = 0;"),
               ("for ( char *szIt = szString; *szIt != 0; szIt++ )",
-               "char *szIt;\\n\\tfor ( szIt = szString; *szIt != 0; szIt++ )")
+               "char *szIt;\n\tfor ( szIt = szString; *szIt != 0; szIt++ )")
           ])
           patch("source/cl_dll/death.cpp", [
               ("for ( int i = 0; i < MAX_DEATHNOTICES; i++ )",
