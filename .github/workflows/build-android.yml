@@ -45,6 +45,22 @@ jobs:
           done
           mkdir -p source/utils/vgui/include
           cp -a "$SDK_ROOT/utils/vgui/include/." source/utils/vgui/include/
+          # Add case-compatible VGUI header aliases and modern C++ enum forward declarations.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          include_dir = Path("source/utils/vgui/include")
+          for header in include_dir.glob("*.h"):
+              alias = include_dir / header.name.lower()
+              if alias != header and not alias.exists():
+                  alias.symlink_to(header.name)
+              text = header.read_text(errors="ignore")
+              updated = re.sub(r"enum\\s+(KeyCode|MouseCode)\\s*;", r"enum \\1 : int;", text)
+              if header.name == "VGUI_Label.h":
+                  updated = updated.replace("namespace vgui\\n{", "namespace vgui\\n{\\nclass Image;")
+              if updated != text:
+                  header.write_text(updated)
+          PY
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
           from pathlib import Path
