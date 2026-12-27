@@ -40,7 +40,7 @@ list(FILTER WRONG_DOOR_CLIENT_SOURCES EXCLUDE REGEX "/inputw32\\.cpp$")
 read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_SOURCES)
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
-target_compile_options(client PRIVATE "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/android_compat.h" "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h" "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h")
+target_compile_options(client PRIVATE "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/android_compat.h" "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_KeyCode.h>" "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/VGUI_MouseCode.h>")
 target_include_directories(client PRIVATE
     cl_dll dlls dlls/wpn_shared common engine pm_shared game_shared network utils/vgui/include
 )
