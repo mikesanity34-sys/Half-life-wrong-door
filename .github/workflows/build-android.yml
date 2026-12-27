@@ -354,6 +354,20 @@ jobs:
                "char *szIt = szString;\n\tfor ( ; *szIt != 0; szIt++ )")
           ])
           PY
+          # Android equivalents for the HUD's Windows networking include and old loop scopes.
+          python3 - <<'PY'
+          from pathlib import Path
+          def patch(path, old, new):
+              p = Path(path)
+              text = p.read_text(encoding="latin-1")
+              if old in text:
+                  p.write_text(text.replace(old, new, 1), encoding="latin-1")
+          patch("source/cl_dll/hud.cpp",
+                "for ( j = 0; j < m_iSpriteCountAllRes; j++ )",
+                "for ( int j = 0; j < m_iSpriteCountAllRes; j++ )")
+          patch("source/cl_dll/hud_servers.cpp",
+                "#include <winsock.h>", "#include <arpa/inet.h>")
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
           cp android-port/android_compat.h source/android_compat.h
 
