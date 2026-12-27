@@ -48,6 +48,7 @@ jobs:
           # Normalize Windows-era standard-header casing for Android's case-sensitive filesystem.
           python3 - <<'PY'
           from pathlib import Path
+          import re
           roots = [Path("source/cl_dll"), Path("source/dlls"), Path("source/common"),
                    Path("source/pm_shared"), Path("source/game_shared")]
           replacements = {
@@ -62,6 +63,10 @@ jobs:
                       updated = text
                       for old, new in replacements.items():
                           updated = updated.replace(old, new)
+                      updated = re.sub(
+                          r'(#\\s*include\\s*["<])([^">]+)([">])',
+                          lambda match: match.group(1) + match.group(2).replace("\\\\", "/") + match.group(3),
+                          updated)
                       if updated != text:
                           path.write_text(updated)
           PY
