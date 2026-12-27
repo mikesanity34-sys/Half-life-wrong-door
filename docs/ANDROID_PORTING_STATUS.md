@@ -6,26 +6,37 @@
 - SDK: [Wrongest-assets](https://github.com/mikesanity34-sys/Half-life-wrong-door/releases/tag/Wrongest-assets), asset `Wrong-Door_SDK.zip`.
 - Target: Android ARM64 using Xash3D FWGS.
 
-The two archives are intentionally stored in separate releases. The CI workflow downloads each from its own release tag.
+The archives are intentionally stored in separate releases. Both have been downloaded and ZIP-integrity checked by CI.
 
-## SDK findings
+## Android build work
 
-The SDK's custom client and server projects are legacy Visual Studio 6 Win32 DLL projects, not Android build projects. The included Linux Makefile targets i386 and uses a fixed vanilla-Half-Life source list, so it cannot be reused unchanged.
+Workflow: [Build Wrong Door Android ARM64](../.github/workflows/build-android.yml).
 
-The client project also has Windows-specific input/platform code and a Windows VGUI library dependency. These need Android/Xash3D-compatible implementations or carefully selected replacements.
+The workflow now:
+- Uses the Android launcher/build project from the FreeSlave `halflife-featureful` branch.
+- Downloads the Wrong Door SDK and uses its legacy Visual Studio project source lists to configure client and server shared libraries.
+- Uses FreeVGUI instead of the SDK's unavailable Windows-only `vgui.lib`.
+- Builds only the `arm64-v8a` ABI.
 
-## CI preflight
+## Current status
 
-Workflow: [SDK and assets audit](../.github/workflows/sdk-audit.yml).
+**No APK has been produced yet.** The first Android-native compile reaches deep into the custom client and shared gameplay sources, but still fails on legacy MSVC-specific code and platform assumptions.
 
-It downloads both release archives, checks ZIP integrity, inventories SDK project files, and reports the source entries declared in the legacy project files. The report is uploaded as the `wrong-door-sdk-audit` Actions artifact.
+Issues encountered so far include:
+- Windows-era function declarations and macros that Clang rejects.
+- 32-bit pointer/string assumptions that need safe 64-bit equivalents.
+- Legacy weapon callback declarations that need explicit member-function pointers.
+- Missing or case-mismatched VGUI headers and old VGUI API compatibility work.
+- Remaining client source errors, including declaration/scope assumptions and VGUI schema-manager references.
 
-## Next build stages
+These are source-porting issues, not an archive download or Android SDK setup problem. The current Actions run is therefore a compile attempt, not a successful APK build.
 
-1. Complete the source inventory from the CI audit.
-2. Derive Android-compatible client and server CMake targets from the actual SDK source lists and shared source directories.
-3. Integrate those targets into an Android Xash3D FWGS app project, including the required VGUI/platform replacements.
-4. Build an ARM64 APK in GitHub Actions and iterate on compiler/linker errors.
-5. Test the APK on a real Android device.
+## Next stages
 
-No APK build is claimed yet. A successful native build and on-device test are still required.
+1. Finish porting the remaining client source errors.
+2. Compile and link both client and server ARM64 libraries.
+3. Confirm Xash3D loads the expected library names.
+4. Produce the APK artifact and separately document how to install the `wdoor` game data.
+5. Test on a real Android device.
+
+A successful build and on-device test are still required before calling the port complete.
