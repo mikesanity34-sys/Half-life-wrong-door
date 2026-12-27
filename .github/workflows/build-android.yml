@@ -233,6 +233,13 @@ jobs:
               "for (char *p = str; *p; ++p) *p = (char)toupper((unsigned char)*p);")
           voice.write_text(voice_text, encoding="latin-1")
           patch("source/cl_dll/hud_iface.h", [("#define _DLLEXPORT __declspec( dllexport )", "#define _DLLEXPORT")])
+          patch("source/cl_dll/cdll_int.cpp", [
+              ('#include "vgui_schememanager.h"', "")
+          ])
+          patch("source/cl_dll/death.cpp", [
+              ("for ( int i = 0; i < MAX_DEATHNOTICES; i++ )",
+               "int i;\\n\\tfor ( i = 0; i < MAX_DEATHNOTICES; i++ )")
+          ])
           patch("source/game_shared/vgui_scrollbar2.cpp", [
               ('#include "VGUI_ScrollBar2.h"', '#include "vgui_scrollbar2.h"'),
               ('#include "VGUI_Slider2.h"', '#include "vgui_slider2.h"')
