@@ -150,6 +150,14 @@ jobs:
               ("SetThink(SUB_Remove);", "SetThink(&CBaseEntity::SUB_Remove);")
           ])
           patch("source/dlls/weapons.h", [("HasWeapon( CBasePlayerItem *pCheckItem );", "BOOL HasWeapon( CBasePlayerItem *pCheckItem );")])
+          patch("source/dlls/util.h", [
+              ("#define MAKE_STRING(str)\t((int)str - (int)STRING(0))",
+               "#define MAKE_STRING(str)\t((int)((const char *)(str) - (const char *)STRING(0)))")
+          ])
+          patch("source/dlls/wpn_crowbar.cpp", [
+              ("SetThink( SwingAgain );", "SetThink( &CCrowbar::SwingAgain );"),
+              ("SetThink( Smack );", "SetThink( &CCrowbar::Smack );")
+          ])
           util = Path("source/dlls/util.h")
           util_text = util.read_text(encoding="latin-1")
           util_text = util_text.replace("#define MAKE_STRING", "#include <stdint.h>" + chr(10) + "#define MAKE_STRING", 1)
