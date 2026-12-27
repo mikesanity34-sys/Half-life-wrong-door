@@ -382,6 +382,17 @@ jobs:
           text = text.replace('#include "windows.h"', '#include "android_compat.h"')
           p.write_text(text, encoding="latin-1")
           PY
+          # Fix legacy source scopes and make the compatibility header path explicit.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/cl_dll/menu.cpp")
+          text = p.read_text(encoding="latin-1")
+          text = text.replace("\\n\\ti = 0;\\n\\twhile ( i < MAX_MENU_STRING", "\\n\\tint i = 0;\\n\\twhile ( i < MAX_MENU_STRING", 1)
+          p.write_text(text, encoding="latin-1")
+          p = Path("source/cl_dll/in_camera.cpp")
+          text = p.read_text(encoding="latin-1").replace('#include "android_compat.h"', '#include "../android_compat.h"')
+          p.write_text(text, encoding="latin-1")
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
           cp android-port/android_compat.h source/android_compat.h
 
