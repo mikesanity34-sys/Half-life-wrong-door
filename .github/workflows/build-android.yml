@@ -92,7 +92,7 @@ jobs:
           path = Path("source/cl_dll/cl_util.h")
           path.write_text(path.read_text().replace("gHUD.##y", "gHUD.y"))
           render = Path("source/cl_dll/RenderManager.cpp")
-          text = render.read_text()
+          text = render.read_text(encoding="latin-1")
           text = text.replace(
               "pSystem->index = (unsigned int)pSystem;//GetFirstFreeRSUID();// HACK: use real ID instead of memory address!",
               "pSystem->index = GetFirstFreeRSUID();")
@@ -100,7 +100,7 @@ jobs:
           start = text.index(marker)
           old_return = text.index("\\treturn 1;", start)
           text = text[:old_return] + "\\tstatic unsigned int next_index = 1;\\n\\treturn next_index++;" + text[old_return + len("\\treturn 1;"):]
-          render.write_text(text)
+          render.write_text(text, encoding="latin-1")
           PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
 
