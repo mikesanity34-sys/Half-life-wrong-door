@@ -445,27 +445,27 @@ jobs:
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
               ("if ( i > m_pScoreBoard->m_iNumTeams )", "int i;\n\tif ( i > m_pScoreBoard->m_iNumTeams )")
           ])
-          # Declare the missing loop indices immediately before the MAX_PLAYERS loop.
-score = Path("source/cl_dll/vgui_ScorePanel.cpp")
-score_text = score.read_text(encoding="latin-1")
-loop_pattern = r"for\\s*\\(\\s*i\\s*=\\s*1\\s*;\\s*i\\s*<\\s*MAX_PLAYERS\\s*;\\s*i\\+\\+\\s*\\)"
-loops = list(re.finditer(loop_pattern, score_text))
-if len(loops) != 1:
-    raise SystemExit(f"Expected exactly one RebuildTeams player loop; found {len(loops)}")
-loop = loops[0]
-line_start = score_text.rfind("\\n", 0, loop.start()) + 1
-line_prefix = score_text[line_start:loop.start()]
-if "int i, j;" not in score_text[max(0, line_start - 100):loop.start()]:
-    score_text = score_text[:line_start] + "\\tint i, j;\\n" + score_text[line_start:]
-score.write_text(score_text, encoding="latin-1")
-verify = score.read_text(encoding="latin-1")
-verify_loop = re.search(loop_pattern, verify)
-if not verify_loop:
-    raise SystemExit("ScorePanel MAX_PLAYERS loop disappeared after patch")
-verify_line = verify.rfind("\\n", 0, verify_loop.start()) + 1
-if "int i, j;" not in verify[max(0, verify_line - 100):verify_loop.start()]:
-    raise SystemExit("ScorePanel loop-index patch verification failed")
-patch("source/cl_dll/vgui_ScorePanel.cpp", [
+                    # Declare the missing loop indices immediately before the MAX_PLAYERS loop.
+          score = Path("source/cl_dll/vgui_ScorePanel.cpp")
+          score_text = score.read_text(encoding="latin-1")
+          loop_pattern = r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)"
+          loops = list(re.finditer(loop_pattern, score_text))
+          if len(loops) != 1:
+              raise SystemExit(f"Expected exactly one RebuildTeams player loop; found {len(loops)}")
+          loop = loops[0]
+          line_start = score_text.rfind("\n", 0, loop.start()) + 1
+          if "int i, j;" not in score_text[max(0, line_start - 100):loop.start()]:
+              score_text = score_text[:line_start] + "\tint i, j;\n" + score_text[line_start:]
+          score.write_text(score_text, encoding="latin-1")
+          verify = score.read_text(encoding="latin-1")
+          verify_loop = re.search(loop_pattern, verify)
+          if not verify_loop:
+              raise SystemExit("ScorePanel MAX_PLAYERS loop disappeared after patch")
+          verify_line = verify.rfind("\n", 0, verify_loop.start()) + 1
+          if "int i, j;" not in verify[max(0, verify_line - 100):verify_loop.start()]:
+              raise SystemExit("ScorePanel loop-index patch verification failed")
+          
+          patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ('sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
                'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
           ])
