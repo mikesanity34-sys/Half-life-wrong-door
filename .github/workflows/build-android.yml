@@ -144,6 +144,9 @@ jobs:
               ('#include "VGUI_ScrollBar2.h"', '#include "vgui_scrollbar2.h"'),
               ('#include "VGUI_Slider2.h"', '#include "vgui_slider2.h"')
           ])
+          patch("source/game_shared/vgui_slider2.cpp", [
+              ('#include "VGUI_Slider2.h"', '#include "vgui_slider2.h"')
+          ])
           for header in Path("source/game_shared").glob("vgui_*.h"):
               alias = header.with_name("VGUI_" + header.name[len("vgui_"):])
               if not alias.exists():
