@@ -39,9 +39,6 @@ read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/cl_dll/cl_dll.dsp" WRONG_DOOR_C
 read_legacy_sources("${CMAKE_CURRENT_SOURCE_DIR}/dlls/hl.dsp" WRONG_DOOR_SERVER_SOURCES)
 
 add_library(client SHARED ${WRONG_DOOR_CLIENT_SOURCES})
-target_compile_options(client PRIVATE
-    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/include/android_vgui_compat.h"
-)
 target_include_directories(client PRIVATE
     cl_dll dlls dlls/wpn_shared common engine pm_shared game_shared network utils/vgui/include
 )
