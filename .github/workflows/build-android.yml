@@ -98,8 +98,8 @@ jobs:
               "pSystem->index = GetFirstFreeRSUID();")
           marker = "unsigned int CRenderManager::GetFirstFreeRSUID(void)"
           start = text.index(marker)
-          old_return = text.index("\\treturn 1;", start)
-          text = text[:old_return] + "\\tstatic unsigned int next_index = 1;\\n\\treturn next_index++;" + text[old_return + len("\\treturn 1;"):]
+          old_return = text.index("return 1;", start)
+          text = text[:old_return] + "static unsigned int next_index = 1;" + chr(10) + chr(9) + "return next_index++;" + text[old_return + len("return 1;"):]
           render.write_text(text, encoding="latin-1")
           PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
