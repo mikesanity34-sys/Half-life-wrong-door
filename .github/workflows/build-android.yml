@@ -182,6 +182,12 @@ jobs:
               ("SetThink( SatchelThink );", "SetThink( &CSatchelCharge::SatchelThink );"),
               ("SetThink( DestroyItem );", "SetThink( &CSatchel::DestroyItem );")
           ])
+          patch("source/dlls/wpn_squeakgrenade.cpp", [
+              ("SetThink( DestroyItem );", "SetThink( &CSqueak::DestroyItem );")
+          ])
+          patch("source/dlls/wpn_tripmine.cpp", [
+              ("SetThink( DestroyItem );", "SetThink( &CTripmine::DestroyItem );")
+          ])
           patch("source/dlls/wpn_satchel.cpp", [
               ("SetTouch( SatchelSlide );", "SetTouch( &CSatchelCharge::SatchelSlide );"),
               ("SetUse( DetonateUse );", "SetUse( &CSatchelCharge::DetonateUse );"),
