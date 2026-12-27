@@ -249,6 +249,15 @@ jobs:
               ("for ( int i = 0; i < MAX_DEATHNOTICES; i++ )",
                "int i;\n\tfor ( i = 0; i < MAX_DEATHNOTICES; i++ )")
           ])
+          # Strip remaining MSVC export annotations from client and game source declarations.
+          for root in [Path("source/cl_dll"), Path("source/dlls"), Path("source/game_shared")]:
+              for path in root.rglob("*"):
+                  if path.is_file() and path.suffix.lower() in {".h", ".hpp", ".cpp", ".c"}:
+                      text = path.read_text(encoding="latin-1")
+                      updated = text.replace("#define DLLEXPORT __declspec( dllexport )", "#define DLLEXPORT")
+                      updated = updated.replace("__declspec( dllexport )", "")
+                      if updated != text:
+                          path.write_text(updated, encoding="latin-1")
           patch("source/game_shared/vgui_scrollbar2.cpp", [
               ('#include "VGUI_ScrollBar2.h"', '#include "vgui_scrollbar2.h"'),
               ('#include "VGUI_Slider2.h"', '#include "vgui_slider2.h"')
