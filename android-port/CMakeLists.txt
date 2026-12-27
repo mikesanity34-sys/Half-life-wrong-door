@@ -70,6 +70,7 @@ target_compile_definitions(client PRIVATE
     _vsnprintf=vsnprintf
     _cdecl=
     __cdecl=
+    dllexport=
 )
 target_link_libraries(client PRIVATE vgui log android dl m)
 set_target_properties(client PROPERTIES OUTPUT_NAME "client_android_arm64")
