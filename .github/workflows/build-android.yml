@@ -245,6 +245,10 @@ jobs:
           patch("source/cl_dll/demo.cpp", [
               ("#define DLLEXPORT __declspec( dllexport )", "#define DLLEXPORT")
           ])
+          patch("source/cl_dll/entity.cpp", [
+              ('#include "hud.h"', '#include "hud.h"\\n#include <stdint.h>'),
+              ("(int)pTemp", "(int)(uintptr_t)pTemp")
+          ])
           patch("source/cl_dll/death.cpp", [
               ("for ( int i = 0; i < MAX_DEATHNOTICES; i++ )",
                "int i;\n\tfor ( i = 0; i < MAX_DEATHNOTICES; i++ )")
