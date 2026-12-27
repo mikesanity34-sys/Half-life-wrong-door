@@ -448,6 +448,9 @@ jobs:
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
               ("#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
           ])
+          patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
+              ("#ifdef _WIN32", "#if defined(_WIN32) && !defined(__ANDROID__)")
+          ])
           patch("source/cl_dll/overview.cpp", [
               ('#include "hud.h"', '#include "hud.h"\n#include "overview.h"')
           ])
