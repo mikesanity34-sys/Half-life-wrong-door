@@ -246,7 +246,7 @@ jobs:
               ("#define DLLEXPORT __declspec( dllexport )", "#define DLLEXPORT")
           ])
           patch("source/cl_dll/entity.cpp", [
-              ('#include "hud.h"', '#include "hud.h"\\n#include <stdint.h>'),
+              ('#include "hud.h"', '#include "hud.h"\n#include <stdint.h>'),
               ("(int)pTemp", "(int)(uintptr_t)pTemp")
           ])
           patch("source/cl_dll/death.cpp", [
