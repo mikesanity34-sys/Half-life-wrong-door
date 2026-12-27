@@ -449,12 +449,23 @@ jobs:
           # independent loop indices in RebuildTeams itself.
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
-          signature = "void ScorePanel::RebuildTeams()"
-          loop = "for ( i = 1; i < MAX_PLAYERS; i++ )"
-          loop_pos = score_text.find(loop)
-          if loop_pos < 0:
-              raise SystemExit("Could not locate the MAX_PLAYERS loop in ScorePanel")
-          start = score_text.rfind(signature, 0, loop_pos)
+          signature_match = re.search(r"\\bRebuildTeams\\s*\\([^)]*\\)", score_text)
+          loop_match = re.search(r"for\\s*\\(\\s*i\\s*=\\s*1\\s*;\\s*i\\s*<\\s*MAX_PLAYERS\\s*;\\s*i\\+\\+\\s*\\)", score_text)
+          if not signature_match or not loop_match:
+              print("ScorePanel function declarations:")
+              for match in re.finditer(r".{0,100}RebuildTeams.{0,160}", score_text):
+                  print(repr(match.group(0)))
+              print("ScorePanel MAX_PLAYERS loops:")
+              for match in re.finditer(r".{0,100}MAX_PLAYERS.{0,100}", score_text):
+                  print(repr(match.group(0)))
+              print("ScorePanel source around the previous compiler-error area:")
+              for number, line in enumerate(score_text.splitlines(), 1):
+                  if 285 <= number <= 365:
+                      print(f"{number}: {line}")
+              raise SystemExit("Could not identify RebuildTeams declaration and loop; diagnostic source printed above")
+          signature = signature_match.group(0)
+          loop_pos = loop_match.start()
+          start = score_text.rfind("RebuildTeams", 0, loop_pos)
           if start < 0:
               raise SystemExit("Could not locate RebuildTeams before its MAX_PLAYERS loop")
           brace = score_text.find("{", start)
