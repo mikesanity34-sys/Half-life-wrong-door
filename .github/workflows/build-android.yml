@@ -446,31 +446,39 @@ jobs:
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
               ("if ( i > m_pScoreBoard->m_iNumTeams )", "int i;\n\tif ( i > m_pScoreBoard->m_iNumTeams )")
           ])
-          # Inspect all matching player loops before selecting the RebuildTeams loop.
+          # Fix MSVC-era loop-variable scope in both ScorePanel methods.
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
-          loop_pattern = r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)"
-          loops = list(re.finditer(loop_pattern, score_text))
-          if len(loops) != 1:
-              print(f"Found {len(loops)} matching MAX_PLAYERS loops in vgui_ScorePanel.cpp")
-              for number, match in enumerate(loops, 1):
-                  line = score_text.count("\\n", 0, match.start()) + 1
-                  print(f"--- match {number}, line {line} ---")
-                  print(score_text[max(0, match.start()-700):match.end()+500])
-              raise SystemExit("Need to identify the RebuildTeams loop before patching")
-          loop = loops[0]
-          line_start = score_text.rfind("\\n", 0, loop.start()) + 1
-          if "int i, j;" not in score_text[max(0, line_start - 100):loop.start()]:
-              score_text = score_text[:line_start] + "\\tint i, j;\\n" + score_text[line_start:]
+          for method in ("SortTeams", "RebuildTeams"):
+              signature = f"void ScorePanel::{method}()"
+              if score_text.count(signature) != 1:
+                  raise SystemExit(f"Expected exactly one {signature} definition")
+              method_start = score_text.index(signature)
+              next_method = score_text.find("\\nvoid ScorePanel::", method_start + len(signature))
+              method_end = next_method if next_method != -1 else len(score_text)
+              body = score_text[method_start:method_end]
+              opening = body.find("{", len(signature))
+              if opening == -1:
+                  raise SystemExit(f"Could not find {method} body")
+              if "int i, j;" not in body[opening:opening + 100]:
+                  body = body[:opening + 1] + "\\n\\tint i, j;" + body[opening + 1:]
+              inner_loop = "for ( int j = 1; j <= m_iNumTeams; j++ )"
+              if body.count(inner_loop) != 1:
+                  raise SystemExit(f"Expected one inner j loop in {method}; found {body.count(inner_loop)}")
+              body = body.replace(inner_loop, "for ( j = 1; j <= m_iNumTeams; j++ )", 1)
+              score_text = score_text[:method_start] + body + score_text[method_end:]
           score.write_text(score_text, encoding="latin-1")
+          # Verify both function-scoped declarations and loop updates.
           verify = score.read_text(encoding="latin-1")
-          verify_loop = re.search(loop_pattern, verify)
-          if not verify_loop:
-              raise SystemExit("ScorePanel MAX_PLAYERS loop disappeared after patch")
-          verify_line = verify.rfind("\\n", 0, verify_loop.start()) + 1
-          if "int i, j;" not in verify[max(0, verify_line - 100):verify_loop.start()]:
-              raise SystemExit("ScorePanel loop-index patch verification failed")
-          
+          for method in ("SortTeams", "RebuildTeams"):
+              method_start = verify.index(f"void ScorePanel::{method}()")
+              next_method = verify.find("\\nvoid ScorePanel::", method_start + 1)
+              body = verify[method_start:next_method if next_method != -1 else len(verify)]
+              opening = body.find("{")
+              if "int i, j;" not in body[opening:opening + 100]:
+                  raise SystemExit(f"{method} index declaration verification failed")
+              if "for ( j = 1; j <= m_iNumTeams; j++ )" not in body:
+                  raise SystemExit(f"{method} j-loop verification failed")
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ('sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
                'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
