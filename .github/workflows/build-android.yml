@@ -453,8 +453,8 @@ jobs:
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
           score_text, count = re.subn(
-              r"(void\\s+ScorePanel::RebuildTeams\\s*\\([^)]*\\)\\s*\\{)",
-              r"\\1\\n\\tint i, j;",
+              r"(void\s+ScorePanel::RebuildTeams\s*\([^)]*\)\s*\{)",
+              r"\1\n\tint i, j;",
               score_text, count=1)
           if count != 1:
               raise SystemExit("Could not locate ScorePanel::RebuildTeams for ARM64 loop fix")
