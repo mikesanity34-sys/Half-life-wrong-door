@@ -237,7 +237,7 @@ jobs:
               ('#include "vgui_schememanager.h"', "")
           ])
           patch("source/cl_dll/cdll_int.cpp", [
-              ('#include "netadr.h"', '#include "netadr.h"\\n#include "vgui_SchemeManager.h"')
+              ('#include "netadr.h"', '#include "netadr.h"\n#include "vgui_SchemeManager.h"')
           ])
           patch("source/cl_dll/cdll_int.cpp", [
               ("#define DLLEXPORT __declspec( dllexport )", "#define DLLEXPORT")
