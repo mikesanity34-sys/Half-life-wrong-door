@@ -446,10 +446,10 @@ jobs:
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
               ("if ( i > m_pScoreBoard->m_iNumTeams )", "int i;\n\tif ( i > m_pScoreBoard->m_iNumTeams )")
           ])
-                    # Inspect all matching player loops before selecting the RebuildTeams loop.
+          # Inspect all matching player loops before selecting the RebuildTeams loop.
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
-          loop_pattern = r"for\\s*\\(\\s*i\\s*=\\s*1\\s*;\\s*i\\s*<\\s*MAX_PLAYERS\\s*;\\s*i\\+\\+\\s*\\)"
+          loop_pattern = r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)"
           loops = list(re.finditer(loop_pattern, score_text))
           if len(loops) != 1:
               print(f"Found {len(loops)} matching MAX_PLAYERS loops in vgui_ScorePanel.cpp")
