@@ -29,22 +29,24 @@ jobs:
           python3 - <<'PY'
           import zipfile, pathlib, re
           report = []
-          for filename in ("sdk.zip", "wdoor.zip"):
-              with zipfile.ZipFile(filename) as z:
-                  bad = z.testzip()
-                  report.append(f"{filename}: {len(z.infolist())} entries; integrity: {'OK' if bad is None else 'FAILED at ' + bad}")
-                  if bad:
-                      raise SystemExit(f"Corrupt archive: {filename}: {bad}")
-                  if filename == "sdk.zip":
-                      names = z.namelist()
-                      projects = [n for n in names if n.lower().endswith((".dsp", ".dsw", ".vcxproj", ".sln", "makefile"))]
-                      report.append("\nSDK build/project files:")
-                      report.extend(projects)
-                      for project in projects:
-                          if project.lower().endswith(".dsp"):
-                              data = z.read(project).decode("latin-1", "replace")
-                              sources = re.findall(r'^\s*SOURCE=([^\r\n]+)', data, re.M)
-                              report.append(f"\n{project}: {len(sources)} SOURCE entries")
+          with zipfile.ZipFile("sdk.zip") as z:
+              bad = z.testzip()
+              report.append(f"sdk.zip: {len(z.infolist())} entries; integrity: {'OK' if bad is None else 'FAILED at ' + bad}")
+              if bad:
+                  raise SystemExit(f"Corrupt SDK archive: {bad}")
+              projects = [n for n in z.namelist() if n.lower().endswith((".dsp", ".dsw", ".vcxproj", ".sln", "makefile"))]
+              report.append("\nSDK build/project files:")
+              report.extend(projects)
+              for project in projects:
+                  if project.lower().endswith(".dsp"):
+                      data = z.read(project).decode("latin-1", "replace")
+                      sources = re.findall(r'^\s*SOURCE=([^\r\n]+)', data, re.M)
+                      report.append(f"\n{project}: {len(sources)} SOURCE entries")
+          with zipfile.ZipFile("wdoor.zip") as z:
+              bad = z.testzip()
+              report.append(f"wdoor.zip: {len(z.infolist())} entries; integrity: {'OK' if bad is None else 'FAILED at ' + bad}")
+              if bad:
+                  raise SystemExit(f"Corrupt game archive: {bad}")
           pathlib.Path("sdk-audit.txt").write_text("\n".join(report))
           print("\n".join(report))
           PY
@@ -54,4 +56,11 @@ jobs:
         with:
           name: wrong-door-sdk-audit
           path: sdk-audit.txt
+          if-no-files-found: error
+
+      - name: Upload SDK source archive for build analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrong-door-sdk-source
+          path: sdk.zip
           if-no-files-found: error
