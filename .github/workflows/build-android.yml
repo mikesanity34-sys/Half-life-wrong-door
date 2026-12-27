@@ -332,6 +332,28 @@ jobs:
                   if alias != header and not alias.exists():
                       alias.symlink_to(header.name)
           PY
+          # Repair old C++ declarations and case-sensitive custom VGUI includes.
+          python3 - <<'PY'
+          from pathlib import Path
+          def patch(path, pairs):
+              p = Path(path)
+              text = p.read_text(encoding="latin-1")
+              for old, new in pairs:
+                  if old not in text:
+                      print("Already patched or pattern absent:", path, old)
+                  else:
+                      text = text.replace(old, new, 1)
+              p.write_text(text, encoding="latin-1")
+          patch("source/game_shared/vgui_listbox.h", [
+              ('"VGUI_Slider2.h"', '"vgui_slider2.h"'),
+              ('"VGUI_ScrollBar2.h"', '"vgui_scrollbar2.h"')
+          ])
+          patch("source/cl_dll/hud_redraw.cpp", [
+              ("static m_flShotTime = 0;", "static float m_flShotTime = 0;"),
+              ("for ( char *szIt = szString; *szIt != 0; szIt++ )",
+               "char *szIt = szString;\n\tfor ( ; *szIt != 0; szIt++ )")
+          ])
+          PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
           cp android-port/android_compat.h source/android_compat.h
 
