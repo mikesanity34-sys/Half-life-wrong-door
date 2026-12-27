@@ -176,6 +176,9 @@ jobs:
           patch("source/dlls/wpn_kmedkit.cpp", [
               ("SetThink( DestroyItem );", "SetThink( &Ckmedkit::DestroyItem );")
           ])
+          patch("source/dlls/wpn_kmedkit.cpp", [
+              ("SetThink( DestroyItem );", "SetThink( &Ckmedkit::DestroyItem );")
+          ])
           patch("source/dlls/wpn_hammer.cpp", [
               ("SetThink( SwingAgain );", "SetThink( &CHammer::SwingAgain );"),
               ("SetThink( Smack );", "SetThink( &CHammer::Smack );")
