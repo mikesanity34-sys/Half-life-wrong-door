@@ -450,8 +450,20 @@ jobs:
           import re
           score = Path("source/cl_dll/vgui_ScorePanel.cpp")
           score_text = score.read_text(encoding="latin-1")
-          signature_match = re.search(r"\bRebuildTeams\s*\([^)]*\)", score_text)
-          loop_match = re.search(r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)", score_text)
+          signature_pattern = r"\bRebuildTeams\s*\([^)]*\)"
+          loop_pattern = r"for\s*\(\s*i\s*=\s*1\s*;\s*i\s*<\s*MAX_PLAYERS\s*;\s*i\+\+\s*\)"
+          signature_match = None
+          loop_match = None
+          for candidate in re.finditer(signature_pattern, score_text):
+              brace_pos = score_text.find("{", candidate.end())
+              semicolon_pos = score_text.find(";", candidate.end())
+              if brace_pos < 0 or (semicolon_pos >= 0 and semicolon_pos < brace_pos):
+                  continue
+              candidate_loop = re.search(loop_pattern, score_text, brace_pos)
+              if candidate_loop:
+                  signature_match = candidate
+                  loop_match = candidate_loop
+                  break
           if not signature_match or not loop_match:
               print("ScorePanel function declarations:")
               for match in re.finditer(r".{0,100}RebuildTeams.{0,160}", score_text):
@@ -466,7 +478,7 @@ jobs:
               raise SystemExit("Could not identify RebuildTeams declaration and loop; diagnostic source printed above")
           signature = signature_match.group(0)
           loop_pos = loop_match.start()
-          start = score_text.rfind("RebuildTeams", 0, loop_pos)
+          start = signature_match.start()
           if start < 0:
               raise SystemExit("Could not locate RebuildTeams before its MAX_PLAYERS loop")
           brace = score_text.find("{", start)
@@ -477,7 +489,7 @@ jobs:
               score_text = score_text[:brace + 1] + "\n\tint i, j;" + score_text[brace + 1:]
           score.write_text(score_text, encoding="latin-1")
           verify = score.read_text(encoding="latin-1")
-          verify_loop = verify.find(loop)
+          verify_loop = verify.find(loop_match.group(0))
           verify_func = verify.rfind(signature, 0, verify_loop)
           verify_brace = verify.find("{", verify_func)
           if "int i, j;" not in verify[verify_brace:verify_loop]:
