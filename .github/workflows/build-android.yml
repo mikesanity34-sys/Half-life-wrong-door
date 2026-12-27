@@ -346,6 +346,11 @@ jobs:
           requested = game_shared / "vgui_LoadTGA.h"
           if not requested.exists():
               requested.symlink_to(candidates[0].relative_to(game_shared))
+          # Some SDK game DLL sources retain the original engine utils/common include path.
+          utils_common = Path("source/utils/common")
+          if not utils_common.exists():
+              utils_common.parent.mkdir(parents=True, exist_ok=True)
+              utils_common.symlink_to("../common", target_is_directory=True)
           PY
           # Repair old C++ declarations and case-sensitive custom VGUI includes.
           python3 - <<'PY'
@@ -443,6 +448,20 @@ jobs:
           patch("source/cl_dll/vgui_ScorePanel.cpp", [
               ("for ( i = 1; i < MAX_PLAYERS; i++ )", "int i, j;\n\tfor ( i = 1; i < MAX_PLAYERS; i++ )")
           ])
+          # RebuildTeams has multiple loops sharing legacy function-scope indices.
+          import re
+          score = Path("source/cl_dll/vgui_ScorePanel.cpp")
+          score_text = score.read_text(encoding="latin-1")
+          score_text, count = re.subn(
+              r"(void\\s+ScorePanel::RebuildTeams\\s*\\([^)]*\\)\\s*\\{)",
+              r"\\1\\n\\tint i, j;",
+              score_text, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate ScorePanel::RebuildTeams for ARM64 loop fix")
+          score_text = score_text.replace(
+              'sprintf( sz2, CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );',
+              'sprintf( sz2, "%s", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ) );')
+          score.write_text(score_text, encoding="latin-1")
           # The Windows-only try/catch wraps an incomplete VGUI exception type.
           # Android must not compile that Windows exception block.
           patch("source/cl_dll/vgui_TeamFortressViewport.cpp", [
