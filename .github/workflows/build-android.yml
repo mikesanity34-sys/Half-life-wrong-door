@@ -173,6 +173,7 @@ jobs:
                   p.write_text(text)
           PY
           cp android-port/CMakeLists.txt source/CMakeLists.txt
+          cp android-port/android_compat.h source/android_compat.h
 
           python3 - <<'PY'
           from pathlib import Path
