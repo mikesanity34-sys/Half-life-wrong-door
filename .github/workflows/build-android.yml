@@ -1,0 +1,94 @@
+name: Build Wrong Door Android ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android-port/**"
+      - ".github/workflows/build-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Wrong Door port configuration
+        uses: actions/checkout@v4
+
+      - name: Download and extract Wrong Door SDK
+        run: |
+          curl -fL --retry 3 \
+            "https://github.com/mikesanity34-sys/Half-life-wrong-door/releases/download/Wrongest-assets/Wrong-Door_SDK.zip" \
+            -o sdk.zip
+          mkdir sdk
+          unzip -q sdk.zip -d sdk
+          SDK_ROOT="$(find sdk -type f -name cl_dll.dsp -print -quit | xargs dirname | xargs dirname)"
+          test -f "$SDK_ROOT/dlls/hl.dsp"
+          echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Download Android launcher and FreeVGUI build base
+        run: |
+          git clone --depth 1 --branch featureful https://github.com/FreeSlave/halflife-featureful.git source
+          test -d source/freevgui
+          test -f source/android/gradlew
+
+      - name: Overlay Wrong Door SDK and configure ARM64 build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dir in cl_dll dlls common engine game_shared pm_shared network; do
+            rm -rf "source/$dir"
+            cp -a "$SDK_ROOT/$dir" "source/$dir"
+          done
+          mkdir -p source/utils/vgui/include
+          cp -a "$SDK_ROOT/utils/vgui/include/." source/utils/vgui/include/
+          cp android-port/CMakeLists.txt source/CMakeLists.txt
+
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("source/android/app/build.gradle")
+          text = gradle.read_text()
+          text = text.replace('abiFilters "arm64-v8a", "armeabi-v7a", "x86"', 'abiFilters "arm64-v8a"')
+          text = text.replace("applicationId 'su.xash.featureful'", "applicationId 'su.xash.wrongdoor'")
+          gradle.write_text(text)
+
+          activity = Path("source/android/app/src/main/java/su/xash/featureful/MainActivity.java")
+          text = activity.read_text()
+          if '"featureful"' not in text:
+              raise SystemExit("Could not find the expected game directory in MainActivity.java")
+          activity.write_text(text.replace('"featureful"', '"wdoor"'))
+
+          manifest = Path("source/android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          if 'android:value="featureful"' not in text:
+              raise SystemExit("Could not find the expected game directory in AndroidManifest.xml")
+          manifest.write_text(text.replace('android:value="featureful"', 'android:value="wdoor"')
+                                   .replace('android:label="Featureful"', 'android:label="Half-Life: Wrong Door"'))
+          PY
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0 ndk;26.1.10909125 cmake;3.22.1
+
+      - name: Build Wrong Door Android APK
+        working-directory: source/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload ARM64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Half-Life-Wrong-Door-Android-ARM64
+          path: source/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
