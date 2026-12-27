@@ -442,9 +442,7 @@ jobs:
                   else:
                       text = text.replace(old, new, 1)
               p.write_text(text, encoding="latin-1")
-          patch("source/cl_dll/menu.cpp", [
-              ("int x = 20;\n", "int x = 20;\n\tint i;\n")
-          ])
+          # menu.cpp declares its loop index at the first use below; do not add a second declaration.
           patch("source/cl_dll/status_icons.cpp", [
               ("sizeof icon_sprite_t", "sizeof(icon_sprite_t)")
           ])
